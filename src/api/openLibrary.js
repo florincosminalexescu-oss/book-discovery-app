@@ -47,3 +47,23 @@ export function getCoverUrl(coverId, size = 'M') {
   }
   return `${COVER_URL}/${coverId}-${size}.jpg`
 }
+
+
+const WORK_ID_PATTERN = /^OL\d+W$/
+
+export function isValidWorkId(workId) {
+  return WORK_ID_PATTERN.test(workId)
+}
+
+export function buildWorkUrl(workId) {
+  const params = new URLSearchParams({
+    q: `key:/works/${workId}`,
+    fields: FIELDS,
+  })
+  return `${SEARCH_URL}?${params}`
+}
+
+export function toBookDetails(data) {
+  const doc = data.docs?.[0]
+  return { book: doc ? toBook(doc) : null }
+}
