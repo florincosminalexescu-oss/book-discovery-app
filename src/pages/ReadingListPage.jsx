@@ -13,6 +13,7 @@ import BookCard from '../components/BookCard'
 import StatusMessage from '../components/StatusMessage'
 import StatusSelect from '../components/StatusSelect'
 import { STATUSES } from '../context/readingListReducer'
+import { useReadingList } from '../context/ReadingListContext'
 
 const FILTERS = [{ value: 'all', label: 'All' }, ...STATUSES]
 

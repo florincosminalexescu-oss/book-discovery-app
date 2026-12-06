@@ -16,6 +16,7 @@ import StatusSelect from '../components/StatusSelect'
 import { useFetch } from '../hooks/useFetch'
 import { buildWorkUrl, isValidWorkId, toBookDetails } from '../api/openLibrary'
 import { formatAuthors, formatYear } from '../utils/formatBook'
+import { useReadingList } from '../context/ReadingListContext'
 
 export default function BookDetailsPage() {
   const { workId } = useParams()
