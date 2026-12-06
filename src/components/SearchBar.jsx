@@ -8,9 +8,9 @@ import SearchIcon from '@mui/icons-material/Search'
 
 const MAX_LENGTH = 100
 
-export default function SearchBar({ onSearch }) {
-  const [type, setType] = useState('title')
-  const [term, setTerm] = useState('')
+export default function SearchBar({ onSearch, initialType = 'title', initialTerm = '' }) {
+  const [type, setType] = useState(initialType)
+  const [term, setTerm] = useState(initialTerm)
   const [error, setError] = useState('')
 
   function handleSubmit(event) {
