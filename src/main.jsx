@@ -9,13 +9,18 @@ import '@fontsource/roboto/500.css'
 import '@fontsource/roboto/700.css'
 import theme from './theme'
 import App from './App'
+import { ReadingListProvider } from './context/ReadingListContext'
+
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <ThemeProvider theme={theme}>
         <CssBaseline />
+          <ReadingListProvider>
         <App />
+          </ReadingListProvider>
+
       </ThemeProvider>
     </BrowserRouter>
   </StrictMode>,

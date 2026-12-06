@@ -1,19 +1,25 @@
 import { useNavigate, useParams } from 'react-router'
 import Button from '@mui/material/Button'
+import Chip from '@mui/material/Chip'
 import Grid from '@mui/material/Grid'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import BookmarkAddIcon from '@mui/icons-material/BookmarkAdd'
+import BookmarkAddedIcon from '@mui/icons-material/BookmarkAdded'
+import DeleteOutlineIcon from '@mui/icons-material/Delete'
 import BookCover from '../components/BookCover'
+import { useReadingList } from '../context/readingListContext'
 import StatusMessage from '../components/StatusMessage'
 import { useFetch } from '../hooks/useFetch'
+import { getStatusLabel } from '../context/readingListReducer'
 import { buildWorkUrl, isValidWorkId, toBookDetails } from '../api/openLibrary'
 import { formatAuthors, formatYear } from '../utils/formatBook'
 
 export default function BookDetailsPage() {
   const { workId } = useParams()
   const navigate = useNavigate()
+  const { getEntry, dispatch } = useReadingList()
 
   const validId = isValidWorkId(workId)
   const url = validId ? buildWorkUrl(workId) : null
@@ -21,6 +27,7 @@ export default function BookDetailsPage() {
 
   const ready = data && !loading && !error
   const book = ready ? data.book : null
+  const entry = book ? getEntry(book.id) : null
 
   return (
     <Stack spacing={3}>
@@ -64,14 +71,36 @@ export default function BookDetailsPage() {
                 <strong>Editions:</strong> {book.editionCount ?? 'Unknown'}
               </Typography>
 
-              <Button
-                variant="contained"
-                startIcon={<BookmarkAddIcon />}
-                disabled
-                sx={{ alignSelf: 'flex-start' }}
-              >
-                Save to reading list
-              </Button>
+              {entry ? (
+                <Stack
+                  direction={{ xs: 'column', sm: 'row' }}
+                  spacing={2}
+                  alignItems={{ xs: 'flex-start', sm: 'center' }}
+                >
+                  <Chip
+                    color="success"
+                    icon={<BookmarkAddedIcon />}
+                    label={`In your reading list: ${getStatusLabel(entry.status)}`}
+                  />
+                  <Button
+                    variant="outlined"
+                    color="error"
+                    startIcon={<DeleteOutlineIcon />}
+                    onClick={() => dispatch({ type: 'REMOVE_BOOK', id: book.id })}
+                  >
+                    Remove
+                  </Button>
+                </Stack>
+              ) : (
+                <Button
+                  variant="contained"
+                  startIcon={<BookmarkAddIcon />}
+                  onClick={() => dispatch({ type: 'ADD_BOOK', book, addedAt: Date.now() })}
+                  sx={{ alignSelf: 'flex-start' }}
+                >
+                  Save to reading list
+                </Button>
+              )}
             </Stack>
           </Grid>
         </Grid>
