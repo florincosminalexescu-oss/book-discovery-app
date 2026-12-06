@@ -11,16 +11,14 @@ import theme from './theme'
 import App from './App'
 import { ReadingListProvider } from './context/ReadingListContext'
 
-
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <ThemeProvider theme={theme}>
         <CssBaseline />
-          <ReadingListProvider>
-        <App />
-          </ReadingListProvider>
-
+        <ReadingListProvider>
+          <App />
+        </ReadingListProvider>
       </ThemeProvider>
     </BrowserRouter>
   </StrictMode>,

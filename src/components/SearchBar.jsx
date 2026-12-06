@@ -40,10 +40,10 @@ export default function SearchBar({ onSearch, initialType = 'title', initialTerm
 
   return (
     <Box component="form" onSubmit={handleSubmit} role="search">
-      <Stack
+            <Stack
         direction={{ xs: 'column', sm: 'row' }}
         spacing={2}
-        alignItems={{ xs: 'stretch', sm: 'flex-start' }}
+        sx={{ alignItems: { xs: 'stretch', sm: 'flex-start' } }}
       >
         <TextField
           select

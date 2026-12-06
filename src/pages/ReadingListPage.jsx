@@ -12,7 +12,6 @@ import DeleteIcon from '@mui/icons-material/Delete'
 import BookCard from '../components/BookCard'
 import StatusMessage from '../components/StatusMessage'
 import StatusSelect from '../components/StatusSelect'
-import { useReadingList } from '../context/ReadingListContext'
 import { STATUSES } from '../context/readingListReducer'
 
 const FILTERS = [{ value: 'all', label: 'All' }, ...STATUSES]
@@ -38,8 +37,8 @@ export default function ReadingListPage() {
       </Typography>
 
       {entries.length === 0 ? (
-        <Stack spacing={2} alignItems="flex-start">
-          <StatusMessage
+        <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
+                    <StatusMessage
             type="empty"
             message="Your reading list is empty. Search for books and save the ones you want to read."
           />

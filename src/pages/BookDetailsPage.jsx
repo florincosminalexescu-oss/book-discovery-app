@@ -1,18 +1,19 @@
+import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import Button from '@mui/material/Button'
-import Chip from '@mui/material/Chip'
 import Grid from '@mui/material/Grid'
+import Paper from '@mui/material/Paper'
+import Snackbar from '@mui/material/Snackbar'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import BookmarkAddIcon from '@mui/icons-material/BookmarkAdd'
-import BookmarkAddedIcon from '@mui/icons-material/BookmarkAdded'
-import DeleteOutlineIcon from '@mui/icons-material/Delete'
+import DeleteIcon from '@mui/icons-material/Delete'
 import BookCover from '../components/BookCover'
-import { useReadingList } from '../context/readingListContext'
+import RatingNoteForm from '../components/RatingNoteForm'
 import StatusMessage from '../components/StatusMessage'
+import StatusSelect from '../components/StatusSelect'
 import { useFetch } from '../hooks/useFetch'
-import { getStatusLabel } from '../context/readingListReducer'
 import { buildWorkUrl, isValidWorkId, toBookDetails } from '../api/openLibrary'
 import { formatAuthors, formatYear } from '../utils/formatBook'
 
@@ -20,6 +21,7 @@ export default function BookDetailsPage() {
   const { workId } = useParams()
   const navigate = useNavigate()
   const { getEntry, dispatch } = useReadingList()
+  const [message, setMessage] = useState('')
 
   const validId = isValidWorkId(workId)
   const url = validId ? buildWorkUrl(workId) : null
@@ -28,6 +30,27 @@ export default function BookDetailsPage() {
   const ready = data && !loading && !error
   const book = ready ? data.book : null
   const entry = book ? getEntry(book.id) : null
+
+  function handleSave() {
+    dispatch({ type: 'ADD_BOOK', book, addedAt: Date.now() })
+    setMessage('Book saved to your reading list.')
+  }
+
+  function handleRemove() {
+    dispatch({ type: 'REMOVE_BOOK', id: book.id })
+    setMessage('Book removed from your reading list.')
+  }
+
+  function handleStatusChange(status) {
+    dispatch({ type: 'SET_STATUS', id: book.id, status })
+    setMessage('Status updated.')
+  }
+
+  function handleRatingNoteSave({ rating, note }) {
+    dispatch({ type: 'SET_RATING', id: book.id, rating })
+    dispatch({ type: 'SET_NOTE', id: book.id, note })
+    setMessage('Rating and note saved.')
+  }
 
   return (
     <Stack spacing={3}>
@@ -72,30 +95,37 @@ export default function BookDetailsPage() {
               </Typography>
 
               {entry ? (
-                <Stack
-                  direction={{ xs: 'column', sm: 'row' }}
-                  spacing={2}
-                  alignItems={{ xs: 'flex-start', sm: 'center' }}
-                >
-                  <Chip
-                    color="success"
-                    icon={<BookmarkAddedIcon />}
-                    label={`In your reading list: ${getStatusLabel(entry.status)}`}
-                  />
-                  <Button
-                    variant="outlined"
-                    color="error"
-                    startIcon={<DeleteOutlineIcon />}
-                    onClick={() => dispatch({ type: 'REMOVE_BOOK', id: book.id })}
-                  >
-                    Remove
-                  </Button>
-                </Stack>
+                <Paper variant="outlined" sx={{ p: 3 }}>
+                  <Stack spacing={3}>
+                    <Typography variant="h6" component="h2">
+                      Your reading list
+                    </Typography>
+
+                    <StatusSelect value={entry.status} onChange={handleStatusChange} />
+
+                    <RatingNoteForm
+                      key={entry.id}
+                      initialRating={entry.rating}
+                      initialNote={entry.note}
+                      onSave={handleRatingNoteSave}
+                    />
+
+                    <Button
+                      variant="outlined"
+                      color="error"
+                      startIcon={<DeleteIcon />}
+                      onClick={handleRemove}
+                      sx={{ alignSelf: 'flex-start' }}
+                    >
+                      Remove from reading list
+                    </Button>
+                  </Stack>
+                </Paper>
               ) : (
                 <Button
                   variant="contained"
                   startIcon={<BookmarkAddIcon />}
-                  onClick={() => dispatch({ type: 'ADD_BOOK', book, addedAt: Date.now() })}
+                  onClick={handleSave}
                   sx={{ alignSelf: 'flex-start' }}
                 >
                   Save to reading list
@@ -105,6 +135,13 @@ export default function BookDetailsPage() {
           </Grid>
         </Grid>
       )}
+
+      <Snackbar
+        open={message !== ''}
+        autoHideDuration={3000}
+        onClose={() => setMessage('')}
+        message={message}
+      />
     </Stack>
   )
 }
