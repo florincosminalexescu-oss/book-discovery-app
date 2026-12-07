@@ -179,8 +179,29 @@ The reading list is an array of entries stored in `localStorage` under the key `
 
 ## 11. Changes During Development
 
-_Changes will be added here with the reason for each change. The original plan above is not rewritten._
+- The reading list uses `readingListReducer` (a pure reducer function) together with the `useLocalStorage` hook, instead of `useReducer`. The reducer handles all changes in one place, and `useLocalStorage` saves the result, so no extra Effect is needed for persistence.
+- The Works API was not used. The details page loads the book with the Search API by work key, so the same transformation function is reused. Book descriptions are not shown.
+- The fallback cover is a book icon on a grey background instead of a generic image file, so no extra asset is needed.
+- Error messages do not include a retry button; the user can search again or reload the page.
 
 ## 12. Completion Evidence
 
-_Desktop and mobile screenshots will be added at the end._
+### Desktop
+
+**Search results with pagination**
+
+![Search page on desktop](screenshots/desktop-search.png)
+
+**Book details with status, rating, and note**
+
+![Book details page on desktop](screenshots/desktop-details.png)
+
+**Reading list filtered by status**
+
+![Reading list page on desktop](screenshots/desktop-reading-list.png)
+
+### Mobile
+
+**Search results**
+
+![Search page on mobile](screenshots/mobile-search.png)
